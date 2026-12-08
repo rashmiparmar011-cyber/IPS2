@@ -30,61 +30,6 @@
             flex-wrap: wrap;
         }
 
-        .fin-kpi-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 12px;
-            margin-bottom: 14px;
-        }
-
-        .fin-kpi-card {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 6px;
-            padding: 12px 14px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-            border-left: 4px solid #0284c7;
-        }
-
-        .fin-kpi-card.green { border-left-color: #16a34a; }
-        .fin-kpi-card.orange { border-left-color: #ea580c; }
-        .fin-kpi-card.purple { border-left-color: #7c3aed; }
-
-        .fin-kpi-icon {
-            width: 36px;
-            height: 36px;
-            border-radius: 6px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 16px;
-            background: #e0f2fe;
-            color: #0284c7;
-            flex-shrink: 0;
-        }
-
-        .fin-kpi-card.green .fin-kpi-icon { background: #dcfce7; color: #16a34a; }
-        .fin-kpi-card.orange .fin-kpi-icon { background: #ffedd5; color: #ea580c; }
-        .fin-kpi-card.purple .fin-kpi-icon { background: #f3e8ff; color: #7c3aed; }
-
-        .fin-kpi-label {
-            font-size: 10px;
-            font-weight: 700;
-            color: #64748b;
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
-        }
-
-        .fin-kpi-value {
-            font-size: 17px;
-            font-weight: 800;
-            color: #0f172a;
-            margin-top: 2px;
-        }
-
         .btn-view-po {
             background: #1b5b9f;
             color: #ffffff;
@@ -107,8 +52,7 @@
 
         @media (max-width: 1200px) {
             .report-filter-row-5,
-            .report-filter-row-3,
-            .fin-kpi-grid {
+            .report-filter-row-3 {
                 grid-template-columns: repeat(2, 1fr);
             }
         }
@@ -207,38 +151,6 @@
                 <div class="breadcrumb">
                     <i class="fas fa-file-invoice"></i> Reports <i class="fas fa-chevron-right"></i>
                     <span class="current">Finance Report</span>
-                </div>
-
-                <!-- Summary Metrics -->
-                <div class="fin-kpi-grid">
-                    <div class="fin-kpi-card purple">
-                        <div class="fin-kpi-icon"><i class="fas fa-file-invoice-dollar"></i></div>
-                        <div>
-                            <div class="fin-kpi-label">Purchase Orders</div>
-                            <div class="fin-kpi-value" id="kpiTotalPos">0</div>
-                        </div>
-                    </div>
-                    <div class="fin-kpi-card">
-                        <div class="fin-kpi-icon"><i class="fas fa-rupee-sign"></i></div>
-                        <div>
-                            <div class="fin-kpi-label">Total PO Value</div>
-                            <div class="fin-kpi-value" id="kpiTotalCost">₹0</div>
-                        </div>
-                    </div>
-                    <div class="fin-kpi-card green">
-                        <div class="fin-kpi-icon"><i class="fas fa-check-double"></i></div>
-                        <div>
-                            <div class="fin-kpi-label">Total Amount Paid</div>
-                            <div class="fin-kpi-value" id="kpiTotalPaid" style="color: #15803d;">₹0</div>
-                        </div>
-                    </div>
-                    <div class="fin-kpi-card orange">
-                        <div class="fin-kpi-icon"><i class="fas fa-wallet"></i></div>
-                        <div>
-                            <div class="fin-kpi-label">Balance Payable</div>
-                            <div class="fin-kpi-value" id="kpiTotalBalance" style="color: #c2410c;">₹0</div>
-                        </div>
-                    </div>
                 </div>
 
                 <!-- Filters Section -->
@@ -486,16 +398,6 @@
 
             const pos = getFilteredFinanceReportPOs();
             const infoEl = document.getElementById('finReportPaginationInfo');
-
-            // KPI calculations
-            const totalCost = pos.reduce((s, p) => s + Number(p.totalCost || 0), 0);
-            const totalPaid = pos.reduce((s, p) => s + Number(p.amountPaid || 0), 0);
-            const totalBalance = Math.max(0, totalCost - totalPaid);
-
-            document.getElementById('kpiTotalPos').textContent = pos.length;
-            document.getElementById('kpiTotalCost').textContent = '₹' + totalCost.toLocaleString('en-IN');
-            document.getElementById('kpiTotalPaid').textContent = '₹' + totalPaid.toLocaleString('en-IN');
-            document.getElementById('kpiTotalBalance').textContent = '₹' + totalBalance.toLocaleString('en-IN');
 
             if (pos.length === 0) {
                 tbody.innerHTML = `
