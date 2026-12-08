@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>India Purchase System - Goods-In Report</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .report-filter-row-5 {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .report-filter-row-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr) 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .report-filter-actions-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .item-id-pill {
+            display: inline-block;
+            padding: 2px 9px;
+            border-radius: 12px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .btn-view-po {
+            background: #1b5b9f;
+            color: #ffffff;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 10px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+            transition: background 0.15s;
+        }
+
+        .btn-view-po:hover {
+            background: #15467c;
+        }
+
+        @media (max-width: 1200px) {
+            .report-filter-row-5,
+            .report-filter-row-3 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo-section">
+                <div class="logo-custom">
+                    <div class="logo-pill">
+                        <div class="pill-left">B</div>
+                        <div class="pill-right">&amp; S</div>
+                    </div>
+                    <div class="logo-text">
+                        <div class="logo-group-text">GROUP</div>
+                        <div class="logo-tagline-text">"Believe in us"</div>
+                    </div>
+                </div>
+            </div>
+            <div class="title-section">
+                <h1>India Purchase System</h1>
+            </div>
+            <div class="user-section">
+                <div class="user-info">
+                    <span class="welcome-text">Welcome,</span>
+                    <span class="username">ANISH <i class="fas fa-caret-down"></i></span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Layout -->
+        <div class="main-wrapper">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <nav class="sidebar-nav">
+                    <ul class="nav-list">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link">
+                                <i class="fas fa-list"></i> Purchase Masters <i class="fas fa-chevron-down arrow"></i>
+                            </a>
+                            <ul class="sub-nav-list">
+                                <li><a href="#" class="sub-nav-link">Item Master</a></li>
+                                <li><a href="#" class="sub-nav-link">Supplier Master</a></li>
+                                <li><a href="index.html" class="sub-nav-link">Project Master</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link">
+                                <i class="fas fa-exchange-alt"></i> Purchase Transactions <i
+                                    class="fas fa-chevron-down arrow"></i>
+                            </a>
+                        </li>
+                        <li class="nav-item active">
+                            <a href="goods_in_report.html" class="nav-link active">
+                                <i class="fas fa-file-invoice"></i> Purchase Reports <i
+                                    class="fas fa-chevron-down arrow"></i>
+                            </a>
+                            <ul class="sub-nav-list">
+                                <li><a href="goods_in_report.html" class="sub-nav-link active"
+                                        style="color: var(--primary-blue); font-weight: bold; background-color: #f5f9fc;">Goods-In Report</a></li>
+                                <li><a href="finance_report.html" class="sub-nav-link">Finance Report</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item">
+                            <a href="stock_management.html" class="nav-link">
+                                <i class="fas fa-cubes"></i> Goods-In
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="acceptance_material.html" class="nav-link">
+                                <i class="fas fa-clipboard-check"></i> User Acceptance Material
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="finance_management.html" class="nav-link">
+                                <i class="fas fa-coins"></i> Finance Approval
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="inventory_management.html" class="nav-link">
+                                <i class="fas fa-boxes"></i> Inventory
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+                <div class="sidebar-collapse">
+                    <i class="fas fa-angle-double-left"></i>
+                </div>
+            </aside>
+
+            <!-- Content Area -->
+            <main class="content">
+                <div class="breadcrumb">
+                    <i class="fas fa-file-invoice"></i> Reports <i class="fas fa-chevron-right"></i>
+                    <span class="current">Goods-In Report</span>
+                </div>
+
+                <!-- Filters Section -->
+                <div class="filter-card">
+                    <div class="report-filter-row-5">
+                        <div class="form-group">
+                            <label for="repGiCompany">Company</label>
+                            <select id="repGiCompany" onchange="renderGoodsInReport()">
+                                <option value="All">All</option>
+                                <option value="GRPL">GRPL</option>
+                                <option value="BLPL">BLPL</option>
+                                <option value="GHPL">GHPL</option>
+                                <option value="LSPL">LSPL</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="repGiPoNo">PO No.</label>
+                            <input type="text" id="repGiPoNo" placeholder="Search PO.." oninput="renderGoodsInReport()">
+                        </div>
+                        <div class="form-group">
+                            <label for="repGiSupplier">Supplier</label>
+                            <input type="text" id="repGiSupplier" placeholder="Search Supplier.." oninput="renderGoodsInReport()">
+                        </div>
+                        <div class="form-group">
+                            <label for="repGiItemId">Item ID</label>
+                            <input type="text" id="repGiItemId" placeholder="Search Item ID.." oninput="renderGoodsInReport()">
+                        </div>
+                        <div class="form-group">
+                            <label for="repGiItemName">Item Name</label>
+                            <input type="text" id="repGiItemName" placeholder="Search Item Name.." oninput="renderGoodsInReport()">
+                        </div>
+                    </div>
+
+                    <div class="report-filter-row-3">
+                        <div class="form-group">
+                            <label for="repGiProject">Project Name</label>
+                            <input type="text" id="repGiProject" placeholder="Search Project Name.." oninput="renderGoodsInReport()">
+                        </div>
+                        <div class="form-group">
+                            <label for="repGiRecDate">Received Date</label>
+                            <input type="date" id="repGiRecDate" onchange="renderGoodsInReport()">
+                        </div>
+                        <div class="form-group">
+                            <label for="repGiExpiryDate">Expiry Date</label>
+                            <input type="date" id="repGiExpiryDate" onchange="renderGoodsInReport()">
+                        </div>
+                    </div>
+
+                    <div class="report-filter-actions-bar">
+                        <div style="display: flex; gap: 8px;">
+                            <button type="button" class="btn btn-primary" onclick="renderGoodsInReport()">
+                                <i class="fas fa-search"></i> Apply
+                            </button>
+                            <button type="button" class="btn btn-secondary" onclick="resetGoodsInReportFilters()">
+                                <i class="fas fa-undo"></i> Reset
+                            </button>
+                        </div>
+                        <div>
+                            <button type="button" class="btn btn-export" onclick="exportGoodsInReportCSV()">
+                                <i class="fas fa-file-export"></i> Export
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Goods-In Report Table -->
+                <div class="table-container">
+                    <table class="data-table" id="goodsInReportTable">
+                        <thead>
+                            <tr>
+                                <th>PO No.</th>
+                                <th>PO Date</th>
+                                <th>Item ID</th>
+                                <th>Item Name</th>
+                                <th>Received Date</th>
+                                <th style="text-align: right;">Req Qty</th>
+                                <th style="text-align: right;">Rec Qty</th>
+                                <th style="text-align: right;">Balance</th>
+                                <th>UOM</th>
+                                <th>Supplier Name</th>
+                                <th>Batch Number</th>
+                                <th>Expiry Date</th>
+                                <th>Accepted By</th>
+                                <th>Rejected By</th>
+                                <th>Status</th>
+                                <th style="text-align: center;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="goodsInReportTableBody">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination / Count Footer -->
+                <div class="pagination-bar"
+                    style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 12px; color: #64748b;">
+                    <div id="giReportPaginationInfo">Showing 0 to 0 of 0 records</div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- VIEW PO DETAILS MODAL                                     -->
+    <!-- ========================================================= -->
+    <div class="modal-overlay" id="viewPoModal">
+        <div class="modal-box" style="max-width: 960px;">
+            <div class="modal-header">
+                <h3><i class="fas fa-file-alt"></i> Purchase Order &amp; Receiving Report &mdash; <span id="viewPoHeaderTitle"></span></h3>
+                <button class="modal-close-btn" onclick="closeViewPoModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="summary-card">
+                    <div class="summary-card-title"><i class="fas fa-info-circle"></i> PO Header Details</div>
+                    <div class="summary-grid-5">
+                        <div class="summary-item">
+                            <span class="label">PO Number</span>
+                            <span class="value highlight" id="vpPoNo">-</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="label">Company</span>
+                            <span class="value" id="vpCompany">-</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="label">PO Date</span>
+                            <span class="value" id="vpPoDate">-</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="label">Requested By</span>
+                            <span class="value" id="vpRequestedBy">-</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="label">PO Status</span>
+                            <span class="value" id="vpStatus">-</span>
+                        </div>
+                    </div>
+                    <div class="summary-grid-4" style="margin-top: 12px; padding-top: 10px; border-top: 1px dashed #cbd5e1;">
+                        <div class="summary-item">
+                            <span class="label">Supplier Name</span>
+                            <span class="value" id="vpSupplier">-</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="label">Project Name</span>
+                            <span class="value" id="vpProject">-</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="label">Department</span>
+                            <span class="value" id="vpDepartment">-</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="label">Total PO Value</span>
+                            <span class="value highlight" id="vpTotalCost">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="summary-card" style="background: #ffffff; padding: 12px; margin-bottom: 0;">
+                    <div class="summary-card-title" style="color: #0f172a; margin-bottom: 8px;">
+                        <i class="fas fa-boxes"></i> Goods-In Line Items &amp; Receiving Breakdown
+                    </div>
+                    <div class="table-container" style="margin: 0;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Item ID</th>
+                                    <th>Item Name</th>
+                                    <th style="text-align: right;">Req Qty</th>
+                                    <th style="text-align: right;">Rec Qty</th>
+                                    <th style="text-align: right;">Balance</th>
+                                    <th>UOM</th>
+                                    <th>Batches</th>
+                                    <th>Acceptance</th>
+                                    <th>Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody id="vpLineItemsBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeViewPoModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="shared_data.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            renderGoodsInReport();
+        });
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'indiaPurchaseSystem_v2_data' && window.PurchaseData) {
+                window.PurchaseData.data = window.PurchaseData.loadData();
+                renderGoodsInReport();
+            }
+        });
+
+        function getFilteredGoodsInReportItems() {
+            const allItems = window.PurchaseData.getGoodsInLineItems();
+            const fComp = (document.getElementById('repGiCompany')?.value || 'All').trim();
+            const fPo = (document.getElementById('repGiPoNo')?.value || '').trim().toLowerCase();
+            const fSup = (document.getElementById('repGiSupplier')?.value || '').trim().toLowerCase();
+            const fItemId = (document.getElementById('repGiItemId')?.value || '').trim().toLowerCase();
+            const fItemName = (document.getElementById('repGiItemName')?.value || '').trim().toLowerCase();
+            const fProj = (document.getElementById('repGiProject')?.value || '').trim().toLowerCase();
+            const fRecDate = (document.getElementById('repGiRecDate')?.value || '').trim();
+            const fExpDate = (document.getElementById('repGiExpiryDate')?.value || '').trim();
+
+            return allItems.filter(item => {
+                if (fComp !== 'All' && (item.company || 'GRPL').toUpperCase() !== fComp.toUpperCase()) return false;
+                if (fPo && !(item.poNo || '').toLowerCase().includes(fPo)) return false;
+                if (fSup && !(item.supplierName || '').toLowerCase().includes(fSup)) return false;
+                if (fItemId && !(item.itemKey || '').toLowerCase().includes(fItemId)) return false;
+                if (fItemName && !(item.itemName || '').toLowerCase().includes(fItemName)) return false;
+                if (fProj && !(item.projectName || '').toLowerCase().includes(fProj)) return false;
+                if (fRecDate && (item.reportReceivedDate || item.receivedDate) !== fRecDate) return false;
+                if (fExpDate && item.expiryDate !== fExpDate) return false;
+                return true;
+            });
+        }
+
+        function renderGoodsInReport() {
+            const tbody = document.getElementById('goodsInReportTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            const items = getFilteredGoodsInReportItems();
+            const infoEl = document.getElementById('giReportPaginationInfo');
+
+            if (items.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="16" style="text-align: center; padding: 32px; color: #64748b;">
+                            <i class="fas fa-inbox" style="font-size: 28px; color: #cbd5e1; display: block; margin-bottom: 8px;"></i>
+                            No Goods-In report records found matching your filter criteria.
+                        </td>
+                    </tr>
+                `;
+                if (infoEl) infoEl.textContent = 'Showing 0 to 0 of 0 records';
+                return;
+            }
+
+            items.forEach(item => {
+                const tr = document.createElement('tr');
+                const isRejected = (item.userAcceptanceStatus === 'Rejected' || item.status === 'Rejected');
+                let statusBadge = '<span class="badge new">New</span>';
+                if (isRejected) {
+                    statusBadge = '<span class="badge rejected">Rejected</span>';
+                } else if (item.status === 'Full') {
+                    statusBadge = '<span class="badge complete">Complete</span>';
+                } else if (item.status === 'Partial') {
+                    statusBadge = '<span class="badge partial">Partial</span>';
+                }
+
+                const recQtyColor = Number(item.recQty || 0) > 0 ? '#16a34a' : '#0f172a';
+                const recDateDisplay = item.reportReceivedDate || '-';
+                const batchDisplay = item.batchNo && item.batchNo !== 'N/A' ? item.batchNo : '-';
+                const expiryDisplay = item.expiryDate || '-';
+
+                tr.innerHTML = `
+                    <td><strong style="color: #0f172a;">${item.poNo}</strong></td>
+                    <td>${item.poDate || '-'}</td>
+                    <td><span class="item-id-pill">${item.itemKey}</span></td>
+                    <td style="font-weight: 500; color: #0f172a;">${item.itemName}</td>
+                    <td>${recDateDisplay}</td>
+                    <td style="text-align: right;">${item.reqQty}</td>
+                    <td style="text-align: right; font-weight: 700; color: ${recQtyColor};">${item.recQty}</td>
+                    <td style="text-align: right;">${item.balance}</td>
+                    <td>${item.uom || 'Piece'}</td>
+                    <td>${item.supplierName || '-'}</td>
+                    <td>${batchDisplay}</td>
+                    <td>${expiryDisplay}</td>
+                    <td>${item.acceptedBy || '-'}</td>
+                    <td>${item.rejectedBy || '-'}</td>
+                    <td>${statusBadge}</td>
+                    <td style="text-align: center;">
+                        <button type="button" class="btn-view-po" onclick="openViewPoModal('${item.poNo}')">
+                            <i class="fas fa-file-alt"></i> View PO
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            if (infoEl) infoEl.textContent = `Showing 1 to ${items.length} of ${items.length} records`;
+        }
+
+        function resetGoodsInReportFilters() {
+            document.getElementById('repGiCompany').value = 'All';
+            document.getElementById('repGiPoNo').value = '';
+            document.getElementById('repGiSupplier').value = '';
+            document.getElementById('repGiItemId').value = '';
+            document.getElementById('repGiItemName').value = '';
+            document.getElementById('repGiProject').value = '';
+            document.getElementById('repGiRecDate').value = '';
+            document.getElementById('repGiExpiryDate').value = '';
+            renderGoodsInReport();
+        }
+
+        function exportGoodsInReportCSV() {
+            const items = getFilteredGoodsInReportItems();
+            if (items.length === 0) {
+                alert('No records to export.');
+                return;
+            }
+
+            const headers = [
+                'PO No.', 'Company', 'PO Date', 'Item ID', 'Item Name', 'Project Name',
+                'Received Date', 'Req Qty', 'Rec Qty', 'Balance', 'UOM', 'Supplier Name',
+                'Batch Number', 'Expiry Date', 'Accepted By', 'Rejected By', 'Status'
+            ];
+
+            const rows = items.map(item => {
+                const isRejected = (item.userAcceptanceStatus === 'Rejected' || item.status === 'Rejected');
+                const statusText = isRejected ? 'Rejected' : (item.status === 'Full' ? 'Complete' : item.status);
+                return [
+                    item.poNo,
+                    `"${item.company || 'GRPL'}"`,
+                    item.poDate || '-',
+                    item.itemKey,
+                    `"${(item.itemName || '').replace(/"/g, '""')}"`,
+                    `"${(item.projectName || '').replace(/"/g, '""')}"`,
+                    item.reportReceivedDate || '-',
+                    item.reqQty,
+                    item.recQty,
+                    item.balance,
+                    item.uom || 'Piece',
+                    `"${(item.supplierName || '').replace(/"/g, '""')}"`,
+                    `"${item.batchNo || '-'}"`,
+                    `"${item.expiryDate || '-'}"`,
+                    `"${item.acceptedBy || '-'}"`,
+                    `"${item.rejectedBy || '-'}"`,
+                    statusText
+                ];
+            });
+
+            const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            const link = document.createElement('a');
+            link.setAttribute('href', encodeURI(csvContent));
+            link.setAttribute('download', `Goods_In_Report_${new Date().toISOString().split('T')[0]}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function openViewPoModal(poNo) {
+            const po = window.PurchaseData.getPO(poNo);
+            if (!po) return;
+
+            document.getElementById('viewPoHeaderTitle').textContent = `${po.poNo} (${po.supplierName})`;
+            document.getElementById('vpPoNo').textContent = po.poNo;
+            document.getElementById('vpCompany').textContent = po.company || 'GRPL';
+            document.getElementById('vpPoDate').textContent = po.poDate || '-';
+            document.getElementById('vpRequestedBy').textContent = po.requestedBy || '-';
+            document.getElementById('vpStatus').innerHTML = `<span class="badge ${(po.status || 'new').toLowerCase()}">${po.status || 'New'}</span>`;
+            document.getElementById('vpSupplier').textContent = po.supplierName || '-';
+            document.getElementById('vpProject').textContent = po.projectName || '-';
+            document.getElementById('vpDepartment').textContent = po.department || '-';
+            document.getElementById('vpTotalCost').textContent = po.isFOC ? '₹ 0.00 (FOC)' : `₹ ${Number(po.totalCost || 0).toLocaleString('en-IN')}`;
+
+            const tbody = document.getElementById('vpLineItemsBody');
+            tbody.innerHTML = '';
+
+            (po.lineItems || []).forEach(li => {
+                const tr = document.createElement('tr');
+                const batchesStr = (li.batches && li.batches.length > 0)
+                    ? li.batches.map(b => `${b.batchNo} (${b.recQty} on ${b.recDate})`).join(', ')
+                    : '-';
+                const accStatus = li.userAcceptanceStatus || 'Pending';
+                const accBadge = `<span class="badge ${accStatus.toLowerCase()}">${accStatus}</span>`;
+
+                tr.innerHTML = `
+                    <td><span class="item-id-pill">${li.itemKey}</span></td>
+                    <td><strong>${li.itemName}</strong></td>
+                    <td style="text-align: right;">${li.reqQty}</td>
+                    <td style="text-align: right; color: #16a34a; font-weight: 700;">${li.recQty}</td>
+                    <td style="text-align: right;">${li.balance}</td>
+                    <td>${li.uom || 'Piece'}</td>
+                    <td style="font-size: 11px;">${batchesStr}</td>
+                    <td>${accBadge}</td>
+                    <td style="font-size: 11px; color: #475569;">${li.acceptanceRemarks || '-'}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('viewPoModal').classList.add('active');
+        }
+
+        function closeViewPoModal() {
+            document.getElementById('viewPoModal').classList.remove('active');
+        }
+    </script>
+</body>
+
+</html>

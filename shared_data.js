@@ -901,6 +901,14 @@ class PurchaseDataManager {
             const isFocPo = Boolean(po.isFOC || (po.poNo && po.poNo.startsWith('FOC')));
             po.lineItems.forEach(li => {
                 const isFocItem = Boolean(isFocPo || li.isFOC);
+                const batches = li.batches || [];
+                const batchRecDate = (batches.length > 0 && batches[batches.length - 1].recDate)
+                    ? batches[batches.length - 1].recDate
+                    : (batches.length > 0 && batches[0].recDate ? batches[0].recDate : '');
+                const reportReceivedDate = batchRecDate || (isFocItem ? (po.receivedDate || po.poDate) : '') || '-';
+                const acceptedBy = li.acceptedBy || (li.userAcceptanceStatus === 'Accepted' ? (po.requestedBy || 'ANISH') : '-');
+                const rejectedBy = li.rejectedBy || (li.userAcceptanceStatus === 'Rejected' ? (po.requestedBy || 'ANISH') : '-');
+
                 items.push({
                     poNo: po.poNo,
                     focEntryNo: po.poNo,
@@ -908,8 +916,13 @@ class PurchaseDataManager {
                     poDate: po.poDate,
                     entryDate: po.entryDate || po.poDate,
                     receivedDate: po.receivedDate || po.poDate,
+                    reportReceivedDate: reportReceivedDate,
                     supplierName: po.supplierName,
                     requestedBy: po.requestedBy,
+                    projectCode: po.projectCode || '',
+                    projectName: po.projectName || '',
+                    department: po.department || '',
+                    prNo: po.prNo || 'N/A',
                     totalCost: po.totalCost,
                     poStatus: po.status,
                     itemKey: li.itemKey,
@@ -921,15 +934,17 @@ class PurchaseDataManager {
                     cost: li.cost,
                     status: li.status,
                     userAcceptanceStatus: li.userAcceptanceStatus || 'Pending',
+                    acceptedBy: acceptedBy,
+                    rejectedBy: rejectedBy,
                     acceptanceRemarks: li.acceptanceRemarks || '',
                     rejectionReason: li.acceptanceRemarks || '',
                     userAcceptedQty: li.userAcceptedQty || 0,
-                    batches: li.batches || [],
+                    batches: batches,
                     isFOC: isFocItem,
                     purpose: li.purpose || po.purpose || 'Testing',
-                    mfgDate: li.mfgDate || (li.batches && li.batches[0] ? li.batches[0].mfgDate : '-') || '-',
-                    expiryDate: li.expiryDate || (li.batches && li.batches[0] ? li.batches[0].expiryDate : '-') || '-',
-                    batchNo: li.batchNo || (li.batches && li.batches[0] ? li.batches[0].batchNo : '-') || '-',
+                    mfgDate: li.mfgDate || (batches[0] ? batches[0].mfgDate : '-') || '-',
+                    expiryDate: li.expiryDate || (batches[0] ? batches[0].expiryDate : '-') || '-',
+                    batchNo: li.batchNo || (batches[0] ? batches[0].batchNo : '-') || '-',
                     company: po.company || 'GRPL'
                 });
             });
