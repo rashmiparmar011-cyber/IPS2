@@ -27,8 +27,8 @@
 
         .batch-form-grid {
             display: grid;
-            grid-template-columns: 1.1fr 0.8fr 0.9fr 1.1fr 1fr 1.6fr auto;
-            gap: 12px;
+            grid-template-columns: 1fr 1.3fr 0.65fr 0.85fr 1fr 0.9fr 1.45fr auto;
+            gap: 10px;
             align-items: flex-end;
         }
 
@@ -441,6 +441,7 @@
                             <thead>
                                 <tr>
                                     <th>RCVD DATE</th>
+                                    <th>GRN NO</th>
                                     <th style="text-align: right;">RCVD QTY</th>
                                     <th>BATCH NO</th>
                                     <th>EXPIRY DATE</th>
@@ -475,7 +476,11 @@
                         <div class="batch-form-grid">
                             <div class="form-group">
                                 <label>Rcvd Date</label>
-                                <input type="date" id="newBatchDate">
+                                <input type="date" id="newBatchDate" onchange="onBatchDateChange()">
+                            </div>
+                            <div class="form-group">
+                                <label>GRN No</label>
+                                <input type="text" id="newBatchGrnNo" placeholder="GRN/2026/12/0001">
                             </div>
                             <div class="form-group">
                                 <label>Rcvd Qty</label>
@@ -1184,6 +1189,12 @@
             }
 
             // Reset Add form inputs and pre-fill quantity with remaining balance or 1
+            const todayStr = new Date().toISOString().split('T')[0];
+            const dateInput = document.getElementById('newBatchDate');
+            if (dateInput) dateInput.value = todayStr;
+            const grnInput = document.getElementById('newBatchGrnNo');
+            if (grnInput) grnInput.value = window.PurchaseData.generateNextGrnNo(todayStr);
+
             const defaultQty = lineItem.balance > 0 ? lineItem.balance : 1;
             document.getElementById('newBatchQty').value = defaultQty;
             document.getElementById('newBatchQty').removeAttribute('max');
@@ -1229,7 +1240,7 @@
             tbody.innerHTML = '';
 
             if (!batches || batches.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 18px; color: #94a3b8;">
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; padding: 18px; color: #94a3b8;">
                     No batches received yet for this item. Use the form below to log an incoming batch.
                 </td></tr>`;
                 return;
@@ -1241,8 +1252,10 @@
                 if (editingBatchIndex === idx) {
                     tr.classList.add('editing-batch-row');
                 }
+                const grnDisplay = b.grnNo || window.PurchaseData.generateNextGrnNo(b.recDate);
                 tr.innerHTML = `
                     <td><strong>${b.recDate}</strong></td>
+                    <td><span class="table-value-pill" style="background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe; font-weight:700; white-space:nowrap;">${grnDisplay}</span></td>
                     <td style="text-align: right; font-weight: 700; color: #16a34a;">${b.recQty}</td>
                     <td><span class="table-value-pill" style="background:#f1f5f9; color:#0f172a; border-color:#cbd5e1;">${b.batchNo}</span></td>
                     <td>${b.expiryDate || 'N/A'}</td>
@@ -1296,6 +1309,9 @@
 
             // Populate form fields with current batch data
             document.getElementById('newBatchDate').value = b.recDate || '';
+            if (document.getElementById('newBatchGrnNo')) {
+                document.getElementById('newBatchGrnNo').value = b.grnNo || window.PurchaseData.generateNextGrnNo(b.recDate);
+            }
             document.getElementById('newBatchQty').value = b.recQty || '';
             document.getElementById('newBatchNo').value = b.batchNo || '';
             document.getElementById('newBatchExpiry').value = (b.expiryDate && b.expiryDate !== 'N/A') ? b.expiryDate : '';
@@ -1327,7 +1343,11 @@
             const lineItem = po ? po.lineItems.find(li => li.itemKey.toLowerCase() === currentItemKey.toLowerCase()) : null;
 
             // Reset inputs
-            document.getElementById('newBatchDate').value = new Date().toISOString().split('T')[0];
+            const todayReset = new Date().toISOString().split('T')[0];
+            document.getElementById('newBatchDate').value = todayReset;
+            if (document.getElementById('newBatchGrnNo')) {
+                document.getElementById('newBatchGrnNo').value = window.PurchaseData.generateNextGrnNo(todayReset);
+            }
             document.getElementById('newBatchQty').value = '';
             document.getElementById('newBatchNo').value = `B-${Math.floor(100 + Math.random() * 900)}`;
             document.getElementById('newBatchExpiry').value = '';
@@ -1351,6 +1371,15 @@
             }
         }
 
+        function onBatchDateChange() {
+            if (editingBatchIndex >= 0) return;
+            const dVal = document.getElementById('newBatchDate').value;
+            const grnEl = document.getElementById('newBatchGrnNo');
+            if (grnEl) {
+                grnEl.value = window.PurchaseData.generateNextGrnNo(dVal);
+            }
+        }
+
         function onBatchFileSelected(input) {
             if (input.files && input.files[0]) {
                 document.getElementById('newBatchAttachment').value = input.files[0].name;
@@ -1361,6 +1390,7 @@
             if (!currentPoNo || !currentItemKey) return;
 
             const date = document.getElementById('newBatchDate').value || new Date().toISOString().split('T')[0];
+            const grnNo = (document.getElementById('newBatchGrnNo') ? document.getElementById('newBatchGrnNo').value.trim() : '') || window.PurchaseData.generateNextGrnNo(date);
             let qty = Number(document.getElementById('newBatchQty').value);
             const batchNo = document.getElementById('newBatchNo').value.trim() || `B-${Date.now().toString().slice(-4)}`;
             const expiry = document.getElementById('newBatchExpiry').value || 'N/A';
@@ -1383,6 +1413,7 @@
             if (editingBatchIndex >= 0) {
                 // Update mode
                 const result = window.PurchaseData.updateBatch(currentPoNo, currentItemKey, editingBatchIndex, {
+                    grnNo: grnNo,
                     recDate: date,
                     recQty: qty,
                     batchNo: batchNo,
@@ -1400,6 +1431,7 @@
             } else {
                 // Add mode
                 const result = window.PurchaseData.addBatch(currentPoNo, currentItemKey, {
+                    grnNo: grnNo,
                     recDate: date,
                     recQty: qty,
                     batchNo: batchNo,

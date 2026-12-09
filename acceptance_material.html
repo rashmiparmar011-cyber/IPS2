@@ -322,6 +322,7 @@
                             <thead>
                                 <tr>
                                     <th>RCVD DATE</th>
+                                    <th>GRN NO</th>
                                     <th style="text-align: right;">QTY</th>
                                     <th>BATCH NO</th>
                                     <th>EXPIRY DATE</th>
@@ -592,12 +593,14 @@
             const tbody = document.getElementById('vmBatchesBody');
             tbody.innerHTML = '';
             if (!li.batches || li.batches.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #94a3b8; padding: 12px;">No warehouse dock receipts logged yet.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: #94a3b8; padding: 12px;">No warehouse dock receipts logged yet.</td></tr>`;
             } else {
                 li.batches.forEach(b => {
                     const tr = document.createElement('tr');
+                    const grnDisplay = b.grnNo || window.PurchaseData.generateNextGrnNo(b.recDate);
                     tr.innerHTML = `
                         <td>${b.recDate}</td>
+                        <td><span class="table-value-pill" style="background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe; font-weight:700;">${grnDisplay}</span></td>
                         <td style="text-align: right; font-weight: 600; color: #0284c7;">${b.recQty}</td>
                         <td><span class="table-value-pill">${b.batchNo}</span></td>
                         <td>${b.expiryDate || 'N/A'}</td>

@@ -533,7 +533,7 @@
             (po.lineItems || []).forEach(li => {
                 const tr = document.createElement('tr');
                 const batchesStr = (li.batches && li.batches.length > 0)
-                    ? li.batches.map(b => `${b.batchNo} (${b.recQty} on ${b.recDate})`).join(', ')
+                    ? li.batches.map(b => `${b.grnNo ? b.grnNo + ' • ' : ''}${b.batchNo} (${b.recQty} on ${b.recDate})`).join(', ')
                     : '-';
                 const accStatus = li.userAcceptanceStatus || 'Pending';
                 const accBadge = `<span class="badge ${accStatus.toLowerCase()}">${accStatus}</span>`;

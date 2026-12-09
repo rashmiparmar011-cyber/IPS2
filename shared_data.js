@@ -43,6 +43,7 @@ const DEFAULT_PURCHASE_DATA = [
                 issuedQty: 2,
                 batches: [
                     {
+                        grnNo: "GRN/2026/09/0001",
                         batchNo: "B001",
                         recDate: "2026-09-13",
                         recQty: 10,
@@ -112,6 +113,7 @@ const DEFAULT_PURCHASE_DATA = [
                 issuedQty: 0,
                 batches: [
                     {
+                        grnNo: "GRN/2026/09/0002",
                         batchNo: "B003",
                         recDate: "2026-09-13",
                         recQty: 5,
@@ -172,6 +174,7 @@ const DEFAULT_PURCHASE_DATA = [
                 issuedQty: 1,
                 batches: [
                     {
+                        grnNo: "GRN/2026/09/0003",
                         batchNo: "B004",
                         recDate: "2026-09-15",
                         recQty: 2,
@@ -241,6 +244,7 @@ const DEFAULT_PURCHASE_DATA = [
                 issuedQty: 1,
                 batches: [
                     {
+                        grnNo: "GRN/2026/09/0004",
                         batchNo: "B005",
                         recDate: "2026-09-15",
                         recQty: 4,
@@ -398,6 +402,7 @@ const DEFAULT_PURCHASE_DATA = [
                 issuedQty: 0,
                 batches: [
                     {
+                        grnNo: "GRN/2026/09/0005",
                         batchNo: "B006",
                         recDate: "2026-09-16",
                         recQty: 2,
@@ -458,6 +463,7 @@ const DEFAULT_PURCHASE_DATA = [
                 issuedQty: 0,
                 batches: [
                     {
+                        grnNo: "GRN/2026/09/0006",
                         batchNo: "B007",
                         recDate: "2026-09-17",
                         recQty: 6,
@@ -529,6 +535,7 @@ const DEFAULT_PURCHASE_DATA = [
                 coaFile: "",
                 batches: [
                     {
+                        grnNo: "GRN/2026/09/0007",
                         batchNo: "BX-9801",
                         recDate: "2026-09-25",
                         mfgDate: "2026-08-01",
@@ -602,6 +609,7 @@ const DEFAULT_PURCHASE_DATA = [
                 coaFile: "",
                 batches: [
                     {
+                        grnNo: "GRN/2026/09/0008",
                         batchNo: "DEMO-01",
                         recDate: "2026-09-23",
                         mfgDate: "-",
@@ -742,6 +750,7 @@ class PurchaseDataManager {
                                     if (!li.batches || li.batches.length > 1 || li.batches.some(b => b.batchNo !== 'B001' || b.recQty !== 10)) {
                                         li.batches = [
                                             {
+                                                grnNo: "GRN/2026/09/0001",
                                                 batchNo: "B001",
                                                 recDate: "2026-09-13",
                                                 recQty: 10,
@@ -857,6 +866,18 @@ class PurchaseDataManager {
                         }
                     });
 
+                    // Migrate: Ensure every batch has a formatted GRN No. (GRN/YYYY/MM/NNNN)
+                    parsed.forEach(po => {
+                        (po.lineItems || []).forEach(li => {
+                            (li.batches || []).forEach(b => {
+                                if (!b.grnNo || !/^GRN\/\d{4}\/\d{2}\/\d{4}$/.test(b.grnNo)) {
+                                    b.grnNo = this.generateNextGrnNo(b.recDate || po.poDate, parsed);
+                                    needsSave = true;
+                                }
+                            });
+                        });
+                    });
+
                     if (needsSave) {
                         this.saveData(parsed);
                     }
@@ -868,6 +889,31 @@ class PurchaseDataManager {
         }
         this.saveData(DEFAULT_PURCHASE_DATA);
         return JSON.parse(JSON.stringify(DEFAULT_PURCHASE_DATA));
+    }
+
+    // Generate sequential GRN No. in GRN/YYYY/MM/NNNN format
+    generateNextGrnNo(recDate, dataList) {
+        const source = dataList || this.data || DEFAULT_PURCHASE_DATA;
+        const dateStr = (recDate && /^\d{4}-\d{2}/.test(recDate)) ? recDate : new Date().toISOString().split('T')[0];
+        const parts = dateStr.split('-');
+        const year = parts[0] || String(new Date().getFullYear());
+        const month = parts[1] || String(new Date().getMonth() + 1).padStart(2, '0');
+        const prefix = `GRN/${year}/${month}/`;
+        let maxSeq = 0;
+
+        source.forEach(po => {
+            (po.lineItems || []).forEach(li => {
+                (li.batches || []).forEach(b => {
+                    if (b.grnNo && typeof b.grnNo === 'string' && b.grnNo.startsWith(prefix)) {
+                        const segs = b.grnNo.split('/');
+                        const seq = parseInt(segs[3], 10);
+                        if (!isNaN(seq) && seq > maxSeq) maxSeq = seq;
+                    }
+                });
+            });
+        });
+
+        return `${prefix}${String(maxSeq + 1).padStart(4, '0')}`;
     }
 
     saveData(data) {
@@ -990,9 +1036,12 @@ class PurchaseDataManager {
         if (qty <= 0) return { success: false, message: 'Received quantity must be greater than 0' };
 
         if (!lineItem.batches) lineItem.batches = [];
+        const recDate = batchData.recDate || new Date().toISOString().split('T')[0];
+        const grnNo = (batchData.grnNo && batchData.grnNo.trim()) ? batchData.grnNo.trim() : this.generateNextGrnNo(recDate);
         lineItem.batches.push({
+            grnNo: grnNo,
             batchNo: batchData.batchNo || `B-${Date.now().toString().slice(-4)}`,
-            recDate: batchData.recDate || new Date().toISOString().split('T')[0],
+            recDate: recDate,
             recQty: qty,
             expiryDate: batchData.expiryDate || 'N/A',
             invoiceNo: batchData.invoiceNo || 'N/A',
@@ -1043,9 +1092,13 @@ class PurchaseDataManager {
             };
         }
 
+        const nextRecDate = updatedBatchData.recDate || lineItem.batches[batchIndex].recDate;
         lineItem.batches[batchIndex] = {
             ...lineItem.batches[batchIndex],
-            recDate: updatedBatchData.recDate || lineItem.batches[batchIndex].recDate,
+            grnNo: (updatedBatchData.grnNo && updatedBatchData.grnNo.trim())
+                ? updatedBatchData.grnNo.trim()
+                : (lineItem.batches[batchIndex].grnNo || this.generateNextGrnNo(nextRecDate)),
+            recDate: nextRecDate,
             recQty: newQty,
             batchNo: updatedBatchData.batchNo || lineItem.batches[batchIndex].batchNo,
             expiryDate: updatedBatchData.expiryDate || lineItem.batches[batchIndex].expiryDate,
@@ -1665,6 +1718,7 @@ class PurchaseDataManager {
                     coaFile: focData.coaFile || '',
                     batches: [
                         {
+                            grnNo: (focData.grnNo && focData.grnNo.trim()) ? focData.grnNo.trim() : this.generateNextGrnNo(dateStr),
                             batchNo: batchNo,
                             recDate: dateStr,
                             mfgDate: mfgDate,
